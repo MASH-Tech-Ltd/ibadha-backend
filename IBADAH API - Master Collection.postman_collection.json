@@ -1,0 +1,2137 @@
+{
+  "info": {
+    "_postman_id": "b4f9c2a1-7e31-4a89-9d12-ibadah000001",
+    "name": "IBADAH API - Master Collection",
+    "description": "Streamlined Postman v2.1 collection for IBADAH Backend (Auth, User, Quran) matching hestekaBackend conventions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "domain",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "baseapi",
+      "value": "api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "noteId",
+      "value": ""
+    },
+    {
+      "key": "planId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "item": [
+        {
+          "name": "ping (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/ping",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "ping"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "register (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/register",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mahmud Hasan\",\n  \"email\": \"mahmud.hasan@example.com\",\n  \"phone\": \"+8801712345678\",\n  \"password\": \"Password123\",\n  \"confirmPassword\": \"Password123\",\n  \"acceptTerms\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "login (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/login",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"mahmud.hasan@example.com\",\n  \"password\": \"Password123\",\n  \"rememberMe\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data) {",
+                  "    if (res.data.accessToken) pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "    if (res.data.user && res.data.user._id) pm.collectionVariables.set('userId', res.data.user._id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "social-login (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/social-login",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "social-login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"FIREBASE_ID_TOKEN_HERE\",\n  \"fullName\": \"Mahmud Hasan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data) {",
+                  "    if (res.data.accessToken) pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "    if (res.data.user && res.data.user._id) pm.collectionVariables.set('userId', res.data.user._id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "refresh-token (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/refresh-token",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "refresh-token"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data) {",
+                  "    if (res.data.accessToken) pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "    if (res.data.user && res.data.user._id) pm.collectionVariables.set('userId', res.data.user._id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "forgot-password (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/forgot-password",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mahmud.hasan@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "verify-reset-otp (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/verify-reset-otp",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "verify-reset-otp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mahmud.hasan@example.com\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data && res.data.resetToken) {",
+                  "    pm.collectionVariables.set('resetToken', res.data.resetToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reset-password (Public)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/reset-password/:token",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "reset-password",
+                ":token"
+              ],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "{{resetToken}}",
+                  "description": "Reset token"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"NewPassword123\",\n  \"confirmPassword\": \"NewPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "change-password (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/change-password",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "change-password"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password123\",\n  \"newPassword\": \"NewPassword123\",\n  \"confirmPassword\": \"NewPassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "logout (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/logout",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "logout"
+              ],
+              "query": [
+                {
+                  "key": "all",
+                  "value": "false",
+                  "description": "Set true to logout all devices",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "account-delete (User, Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/auth/account-delete/:id",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "auth",
+                "account-delete",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{userId}}",
+                  "description": "User ObjectId (7-day TTL). User: send {password}; Admin: send none or {}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "user",
+      "item": [
+        {
+          "name": "adminListUsers (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/admin/all?status=active&page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                "admin",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Search by name or email",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "user",
+                  "description": "user | admin",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "active | suspended | banned"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (max 100)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getMyProfile (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/me",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateMyProfile (User, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/me",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mahmud Hasan\",\n  \"bio\": \"Seeking daily consistency in Quran & Salah\",\n  \"country\": \"Bangladesh\",\n  \"language\": \"bn\",\n  \"gender\": \"male\",\n  \"location\": {\n    \"lat\": 23.8103,\n    \"lng\": 90.4125,\n    \"city\": \"Dhaka\",\n    \"country\": \"Bangladesh\"\n  },\n  \"settings\": {\n    \"theme\": \"light\",\n    \"madhab\": \"hanafi\",\n    \"calculationMethod\": \"karachi\",\n    \"privacy\": {\n      \"hideRank\": true,\n      \"hideLocation\": false,\n      \"profileVisibility\": \"public\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "searchUsers (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/search?q=Mahmud&page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Mahmud",
+                  "description": "Search by fullName"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (max 50)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getPublicProfile (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateUserById (User, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mahmud Hasan\",\n  \"bio\": \"Updated bio via :userId\",\n  \"country\": \"Bangladesh\",\n  \"language\": \"bn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "adminUpdateUserStatus (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId/status",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"suspended\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "adminDeleteUser (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId (7-day TTL)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "followUser (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId/follow",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId",
+                "follow"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "unfollowUser (User, Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId/follow",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId",
+                "follow"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "listFollowers (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId/followers?page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId",
+                "followers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "listFollowing (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/user/:userId/following?page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "user",
+                ":userId",
+                "following"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Target user ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "quran",
+      "item": [
+        {
+          "name": "listSurahs (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/surahs?page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "surahs"
+              ],
+              "query": [
+                {
+                  "key": "revelationType",
+                  "value": "makki",
+                  "description": "makki | madani",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (max 114)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getSurahAyahs (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/surahs/:surahNumber/ayahs?translation=bn-bengali&transliteration=false&page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "surahs",
+                ":surahNumber",
+                "ayahs"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "bn-bengali",
+                  "description": "Translation ID (e.g. bn-bengali)"
+                },
+                {
+                  "key": "tafsir",
+                  "value": "bn-zakaria",
+                  "description": "Tafsir ID",
+                  "disabled": true
+                },
+                {
+                  "key": "transliteration",
+                  "value": "false",
+                  "description": "true | false"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "surahNumber",
+                  "value": "2",
+                  "description": "Surah number (1..114)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getAyahByKey (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/ayahs/:ayahKey?translation=bn-bengali",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "ayahs",
+                ":ayahKey"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "bn-bengali",
+                  "description": "Translation ID (e.g. bn-bengali)"
+                },
+                {
+                  "key": "tafsir",
+                  "value": "bn-zakaria",
+                  "description": "Tafsir ID",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "ayahKey",
+                  "value": "2:255",
+                  "description": "Ayah key (surah:ayah)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "listJuzs (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/juz",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "juz"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getJuzAyahs (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/juz/:juzNumber/ayahs?translation=bn-bengali&page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "juz",
+                ":juzNumber",
+                "ayahs"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "bn-bengali",
+                  "description": "Translation ID (e.g. bn-bengali)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "juzNumber",
+                  "value": "30",
+                  "description": "Juz number (1..30)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getPageAyahs (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/pages/:pageNumber?translation=bn-bengali",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "pages",
+                ":pageNumber"
+              ],
+              "query": [
+                {
+                  "key": "translation",
+                  "value": "bn-bengali",
+                  "description": "Translation ID (e.g. bn-bengali)"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "pageNumber",
+                  "value": "1",
+                  "description": "Mushaf page (1..604)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getQuranMeta (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/meta",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "meta"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "searchQuran (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/search?q=%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86&page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "الرحمن",
+                  "description": "Arabic or translation query"
+                },
+                {
+                  "key": "translationId",
+                  "value": "",
+                  "description": "Translation ID",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getOverview (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/overview",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "overview"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createBookmark (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/bookmarks",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "bookmarks"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ayahKey\": \"2:255\",\n  \"tags\": [\n    \"ayatul-kursi\",\n    \"protection\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "listBookmarks (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/bookmarks?page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "bookmarks"
+              ],
+              "query": [
+                {
+                  "key": "tag",
+                  "value": "",
+                  "description": "Filter by tag",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteBookmark (User, Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/bookmarks/:ayahKey",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "bookmarks",
+                ":ayahKey"
+              ],
+              "variable": [
+                {
+                  "key": "ayahKey",
+                  "value": "2:255",
+                  "description": "Ayah key"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createNote (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/notes",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "notes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ayahKey\": \"2:255\",\n  \"title\": \"Reflection on Ayatul Kursi\",\n  \"body\": \"Allah's knowledge encompasses everything.\",\n  \"tags\": [\n    \"tafakkur\",\n    \"tawhid\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data && res.data.note && res.data.note._id) {",
+                  "    pm.collectionVariables.set('noteId', res.data.note._id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listNotes (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/notes?page=1&limit=20",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "notes"
+              ],
+              "query": [
+                {
+                  "key": "tag",
+                  "value": "",
+                  "description": "Filter by tag",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateNote (User, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/notes/:noteId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "notes",
+                ":noteId"
+              ],
+              "variable": [
+                {
+                  "key": "noteId",
+                  "value": "{{noteId}}",
+                  "description": "QuranNote ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Reflection\",\n  \"body\": \"Recite after fard prayer.\",\n  \"tags\": [\n    \"sunnah\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteNote (User, Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/notes/:noteId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "notes",
+                ":noteId"
+              ],
+              "variable": [
+                {
+                  "key": "noteId",
+                  "value": "{{noteId}}",
+                  "description": "QuranNote ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getReadingProgress (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/progress",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "progress"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateReadingProgress (User, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/progress",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "progress"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ayahKey\": \"2:255\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "createKhatamPlan (User, Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/khatam",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "khatam"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ramadan Khatam\",\n  \"dailyTargetAyahs\": 208,\n  \"reminderTime\": \"05:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.success && res.data && res.data.plan && res.data.plan._id) {",
+                  "    pm.collectionVariables.set('planId', res.data.plan._id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listKhatamPlans (User, Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/khatam",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "khatam"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "updateKhatamPlan (User, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/khatam/:planId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "khatam",
+                ":planId"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}",
+                  "description": "KhatamPlan ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completedAyahs\": 208,\n  \"dailyTargetAyahs\": 210,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "deleteKhatamPlan (User, Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/khatam/:planId",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "khatam",
+                ":planId"
+              ],
+              "variable": [
+                {
+                  "key": "planId",
+                  "value": "{{planId}}",
+                  "description": "KhatamPlan ObjectId"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "adminEditAyah (Admin Only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{domain}}/{{baseapi}}/quran/admin/ayahs/:ayahKey",
+              "host": [
+                "{{domain}}"
+              ],
+              "path": [
+                "{{baseapi}}",
+                "quran",
+                "admin",
+                "ayahs",
+                ":ayahKey"
+              ],
+              "variable": [
+                {
+                  "key": "ayahKey",
+                  "value": "2:255",
+                  "description": "Ayah key"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"translationId\": \"bn-bengali\",\n  \"translationText\": \"আল্লাহ, তিনি ব্যতীত কোনো উপাস্য নেই...\",\n  \"reason\": \"Typographical correction verified against source print\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
