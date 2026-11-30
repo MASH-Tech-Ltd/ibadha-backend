@@ -14,6 +14,8 @@ const config = {
   env: process.env.NODE_ENV === "production" ? "production" : "development",
   port: Number(process.env.PORT) || 5000,
   apiPrefix: process.env.API_PREFIX || "/api/v1",
+  keepAliveUrl:
+    process.env.KEEP_ALIVE_URL || "https://ibadha-backend.onrender.com/api/v1/ping",
 
   mongoUri: process.env.MONGODB_URI || "",
 
