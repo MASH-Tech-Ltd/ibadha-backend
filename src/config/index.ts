@@ -80,6 +80,12 @@ const config = {
     maxAttempts: Number(process.env.LOGIN_MAX_ATTEMPTS) || 5,
     lockMinutes: Number(process.env.LOGIN_LOCK_MINUTES) || 15,
   },
+
+  agora: {
+    appId: process.env.AGORA_APP_ID || "",
+    appCertificate: process.env.AGORA_APP_CERTIFICATE || "",
+    tokenExpirySeconds: Number(process.env.AGORA_TOKEN_EXPIRY_SECONDS) || 3600,
+  },
 } as const;
 
 export default config;
