@@ -43,7 +43,8 @@ export const createAudioBookmarkSchema = z.object({
 export const createReciterSchema = z.object({
   name: z.string().trim().min(2).max(120),
   arabicName: z.string().trim().max(120).optional(),
-  slug: z.string().trim().min(2).max(120).regex(/^[a-z0-9-]+$/),
+  // Optional: generated from `name` with slugify when left out.
+  slug: z.string().trim().min(2).max(120).optional(),
   avatarUrl: z.string().url().optional(),
   country: z.string().trim().max(80).optional(),
   style: z.enum(["murattal", "mujawwad", "muallim"]).default("murattal"),

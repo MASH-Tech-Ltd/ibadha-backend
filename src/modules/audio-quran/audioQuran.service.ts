@@ -3,6 +3,7 @@ import CustomError from "../../helpers/CustomError";
 import { ERROR_CODES } from "../../config/constants";
 import { buildPaginationMeta, paginationHelper } from "../../utils/pagination";
 import { cache } from "../../utils/cache";
+import { isSlugDuplicateError } from "../../utils/slug";
 import {
   AudioBookmarkModel,
   AudioProgressModel,
@@ -226,22 +227,35 @@ export const deleteAudioBookmarkService = async (
 };
 
 export const createReciterService = async (payload: Record<string, unknown>) => {
-  const existing = await ReciterModel.exists({ slug: payload.slug });
-  if (existing) {
-    throw new CustomError(409, "Reciter slug already exists", ERROR_CODES.CONFLICT);
+  // The model's slug middleware normalises or generates the slug.
+  try {
+    return await ReciterModel.create(payload);
+  } catch (err) {
+    if (isSlugDuplicateError(err)) {
+      throw new CustomError(409, "Reciter slug already exists", ERROR_CODES.CONFLICT);
+    }
+    throw err;
   }
-  return ReciterModel.create(payload);
 };
 
 export const updateReciterService = async (
   reciterId: string,
   payload: Record<string, unknown>,
 ) => {
-  const updated = await ReciterModel.findByIdAndUpdate(
-    reciterId,
-    { $set: payload },
-    { new: true },
-  ).lean();
+  // The model's slug middleware normalises a new slug; renaming keeps it.
+  let updated;
+  try {
+    updated = await ReciterModel.findByIdAndUpdate(
+      reciterId,
+      { $set: payload },
+      { new: true },
+    ).lean();
+  } catch (err) {
+    if (isSlugDuplicateError(err)) {
+      throw new CustomError(409, "Reciter slug already exists", ERROR_CODES.CONFLICT);
+    }
+    throw err;
+  }
   if (!updated) {
     throw new CustomError(404, "Reciter not found", ERROR_CODES.NOT_FOUND);
   }

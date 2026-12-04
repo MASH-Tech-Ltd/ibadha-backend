@@ -3,6 +3,7 @@ import CustomError from "../../helpers/CustomError";
 import { ERROR_CODES } from "../../config/constants";
 import { buildPaginationMeta, paginationHelper } from "../../utils/pagination";
 import { cache } from "../../utils/cache";
+import { isSlugDuplicateError } from "../../utils/slug";
 import {
   HadithBookmarkModel,
   HadithCollectionModel,
@@ -28,7 +29,8 @@ export const listCollectionsService = async () => {
     .sort({ sortOrder: 1, name: 1 })
     .lean();
 
-  cache.set(cacheKey, collections, 3600);
+  // An empty list isn't cached, so collections seeded later show up at once.
+  if (collections.length > 0) cache.set(cacheKey, collections, 3600);
   return collections;
 };
 
@@ -280,11 +282,16 @@ export const deleteHadithNoteService = async (userId: Types.ObjectId, noteId: st
 };
 
 export const adminCreateCollectionService = async (payload: Record<string, unknown>) => {
-  const exists = await HadithCollectionModel.exists({ slug: payload.slug });
-  if (exists) {
-    throw new CustomError(409, "Collection slug already exists", ERROR_CODES.CONFLICT);
+  // The model's slug middleware normalises or generates the slug.
+  let created;
+  try {
+    created = await HadithCollectionModel.create(payload);
+  } catch (err) {
+    if (isSlugDuplicateError(err)) {
+      throw new CustomError(409, "Collection slug already exists", ERROR_CODES.CONFLICT);
+    }
+    throw err;
   }
-  const created = await HadithCollectionModel.create(payload);
   cache.del("hadith:collections");
   return created;
 };

@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { slugPlugin } from "../../utils/slug";
 import {
   IHadith,
   IHadithBookmark,
@@ -21,6 +22,9 @@ const hadithCollectionSchema = new Schema<IHadithCollection>(
   },
   { timestamps: true, versionKey: false },
 );
+
+// Slug comes from `name` via slugify in pre middleware when not given.
+hadithCollectionSchema.plugin(slugPlugin, { fallback: "collection" });
 
 const hadithSchema = new Schema<IHadith>(
   {

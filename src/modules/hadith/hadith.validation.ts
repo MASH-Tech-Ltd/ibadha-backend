@@ -53,7 +53,8 @@ export const updateHadithNoteSchema = z.object({
 export const createCollectionSchema = z.object({
   name: z.string().trim().min(2).max(140),
   arabicName: z.string().trim().max(140).optional(),
-  slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9-]+$/),
+  // Optional: generated from `name` with slugify when left out.
+  slug: z.string().trim().min(2).max(100).optional(),
   author: z.string().trim().max(140).optional(),
   totalHadiths: z.coerce.number().int().min(0).default(0),
   description: z.string().trim().max(500).optional(),

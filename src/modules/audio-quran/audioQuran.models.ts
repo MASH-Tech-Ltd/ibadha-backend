@@ -1,4 +1,5 @@
 import mongoose, { Schema } from "mongoose";
+import { slugPlugin } from "../../utils/slug";
 import {
   IAudioBookmark,
   IAudioProgress,
@@ -28,6 +29,8 @@ const reciterSchema = new Schema<IReciter>(
 );
 
 reciterSchema.index({ isActive: 1, isFeatured: -1, sortOrder: 1 });
+// Slug comes from `name` via slugify in pre middleware when not given.
+reciterSchema.plugin(slugPlugin, { fallback: "reciter" });
 
 const surahAudioSchema = new Schema<ISurahAudio>(
   {
