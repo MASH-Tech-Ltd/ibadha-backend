@@ -102,7 +102,7 @@ export const rateLimiter = (
 
 export const globalApiLimiter = rateLimiter(
   15,
-  300,
+  2000,
   "Too many requests. Please try again later.",
   "global:",
 );

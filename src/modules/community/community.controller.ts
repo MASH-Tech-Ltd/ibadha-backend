@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { Types } from "mongoose";
-import { ROLES } from "../../config/constants";
+import { ERROR_CODES, ROLES } from "../../config/constants";
+import CustomError from "../../helpers/CustomError";
+import { uploadPostImageCloudinary } from "../../helpers/cloudinary";
 import { asyncHandler } from "../../utils/asyncHandler";
 import ApiResponse from "../../utils/apiResponse";
 import {
@@ -18,6 +20,20 @@ import {
 } from "./community.service";
 
 const uid = (req: Request) => new Types.ObjectId(String(req.user!._id));
+
+// Upload one post image (multipart field "image"); returns its URL for mediaUrls
+export const uploadPostMedia = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) {
+    throw new CustomError(400, "Image file is required", ERROR_CODES.VALIDATION_ERROR, [
+      { field: "image", message: "Attach an image in the \"image\" field" },
+    ]);
+  }
+  const uploaded = await uploadPostImageCloudinary(req.file.path);
+  ApiResponse.sendSuccess(res, 201, "Image uploaded", {
+    url: uploaded.secure_url,
+    publicId: uploaded.public_id,
+  });
+});
 
 export const listFeed = asyncHandler(async (req: Request, res: Response) => {
   const result = await listFeedService(

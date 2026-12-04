@@ -5,6 +5,15 @@ import { IUser } from "./user.interface";
 const userSchema = new Schema<IUser>(
   {
     fullName: { type: String, required: true, trim: true, maxlength: 100 },
+    // Public handle (@username): lowercase, unique when set
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
+      maxlength: 30,
+    },
     email: {
       type: String,
       trim: true,

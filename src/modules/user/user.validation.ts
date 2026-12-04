@@ -1,9 +1,15 @@
+import { normalizeUsername, USERNAME_REGEX, USERNAME_RULES } from "../../utils/username";
 import { z } from "zod";
 import { ROLES, SUPPORTED_LANGUAGES } from "../../config/constants";
 
 export const updateProfileSchema = z
   .object({
     fullName: z.string().trim().min(2).max(100).optional(),
+    username: z
+      .string()
+      .transform(normalizeUsername)
+      .refine((v) => USERNAME_REGEX.test(v), { message: `Username must be ${USERNAME_RULES}` })
+      .optional(),
     bio: z.string().trim().max(300).optional(),
     country: z.string().trim().min(2).max(80).optional(),
     language: z.enum(SUPPORTED_LANGUAGES).optional(),
@@ -67,6 +73,10 @@ export const updateProfileSchema = z
       .optional(),
   })
   .strict();
+
+export const usernameCheckQuerySchema = z.object({
+  username: z.string().min(1).max(40),
+});
 
 export const searchUsersQuerySchema = z.object({
   q: z.string().trim().optional(),

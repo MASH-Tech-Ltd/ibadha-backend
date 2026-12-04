@@ -1,3 +1,10 @@
+import {
+  assertUsernameAvailable,
+  isUsernameDuplicateError,
+  isUsernameTaken,
+  normalizeUsername,
+  usernameFormatProblem,
+} from "../../utils/username";
 import { Types } from "mongoose";
 import { ERROR_CODES, ROLES, UserRole } from "../../config/constants";
 import CustomError from "../../helpers/CustomError";
@@ -35,6 +42,7 @@ const formatPublicUser = (
   return {
     _id: user._id,
     fullName: user.fullName,
+    username: user.username,
     avatar: user.avatar,
     bio: user.bio,
     followersCount: user.followersCount,
@@ -72,6 +80,7 @@ export const userService = {
     userId: string,
     payload: {
       fullName?: string;
+      username?: string;
       bio?: string;
       country?: string;
       language?: string;
@@ -82,15 +91,28 @@ export const userService = {
     if (payload.language) {
       updateSet["settings.language"] = payload.language;
     }
+    if (payload.username !== undefined) {
+      await assertUsernameAvailable(payload.username, userId);
+    }
 
-    const user = await userModel
-      .findOneAndUpdate(
-        { _id: userId, isDeleted: false, status: "active" },
-        { $set: updateSet },
-        { new: true, runValidators: true },
-      )
-      .select("-fcmTokens")
-      .lean();
+    let user;
+    try {
+      user = await userModel
+        .findOneAndUpdate(
+          { _id: userId, isDeleted: false, status: "active" },
+          { $set: updateSet },
+          { new: true, runValidators: true },
+        )
+        .select("-fcmTokens")
+        .lean();
+    } catch (error) {
+      if (isUsernameDuplicateError(error)) {
+        throw new CustomError(409, "This username is already taken", ERROR_CODES.CONFLICT, [
+          { field: "username", message: "This username is already taken" },
+        ]);
+      }
+      throw error;
+    }
 
     if (!user) {
       throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
@@ -240,6 +262,31 @@ export const userService = {
     );
   },
 
+  // Check whether a username is valid and free (for the signed-in user)
+  async checkUsername(raw: string, userId: string) {
+    const username = normalizeUsername(raw);
+    const problem = usernameFormatProblem(username);
+    if (problem) return { username, available: false, reason: problem };
+    const taken = await isUsernameTaken(username, userId);
+    return {
+      username,
+      available: !taken,
+      ...(taken ? { reason: "This username is already taken" } : {}),
+    };
+  },
+
+  // Get public profile by @username
+  async getProfileByUsername(raw: string, viewerId?: string) {
+    const user = await userModel
+      .findOne({ username: normalizeUsername(raw), isDeleted: false, status: "active" })
+      .select("_id")
+      .lean();
+    if (!user) {
+      throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
+    }
+    return this.getPublicProfile(user._id.toString(), viewerId);
+  },
+
   // Get public profile respecting profileVisibility, hideLocation, and hideRank
   async getPublicProfile(targetUserId: string, viewerId?: string) {
     if (!Types.ObjectId.isValid(targetUserId)) {
@@ -248,7 +295,7 @@ export const userService = {
 
     const user = await userModel
       .findOne({ _id: targetUserId, isDeleted: false, status: "active" })
-      .select("_id fullName avatar bio country location followersCount followingCount settings.privacy +followers")
+      .select("_id fullName username avatar bio country location followersCount followingCount settings.privacy +followers")
       .lean();
 
     if (!user) {
@@ -265,6 +312,7 @@ export const userService = {
       return {
         _id: user._id,
         fullName: user.fullName,
+        username: user.username,
         avatar: user.avatar,
         profileVisibility: "private",
         isFollowing,
@@ -275,6 +323,7 @@ export const userService = {
       return {
         _id: user._id,
         fullName: user.fullName,
+        username: user.username,
         avatar: user.avatar,
         followersCount: user.followersCount,
         followingCount: user.followingCount,
@@ -292,14 +341,17 @@ export const userService = {
     const filter: Record<string, unknown> = { isDeleted: false, status: "active" };
 
     if (q && q.trim()) {
-      const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      filter.fullName = { $regex: escaped, $options: "i" };
+      const escaped = q.trim().replace(/^@/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { fullName: { $regex: escaped, $options: "i" } },
+        { username: { $regex: escaped, $options: "i" } },
+      ];
     }
 
     const [users, total] = await Promise.all([
       userModel
         .find(filter)
-        .select("_id fullName avatar bio country location followersCount followingCount settings.privacy")
+        .select("_id fullName username avatar bio country location followersCount followingCount settings.privacy")
         .sort({ followersCount: -1, createdAt: -1 })
         .skip(skip)
         .limit(l)
@@ -396,7 +448,7 @@ export const userService = {
 
     const items = await userModel
       .find({ _id: { $in: slicedIds }, isDeleted: false, status: "active" })
-      .select("_id fullName avatar bio followersCount followingCount")
+      .select("_id fullName username avatar bio followersCount followingCount")
       .lean();
 
     return { items, meta: buildPaginationMeta(p, l, total) };
@@ -424,7 +476,7 @@ export const userService = {
 
     const items = await userModel
       .find({ _id: { $in: slicedIds }, isDeleted: false, status: "active" })
-      .select("_id fullName avatar bio followersCount followingCount")
+      .select("_id fullName username avatar bio followersCount followingCount")
       .lean();
 
     return { items, meta: buildPaginationMeta(p, l, total) };
@@ -436,6 +488,7 @@ export const userService = {
     actor: { userId: string; role: string },
     payload: {
       fullName?: string;
+      username?: string;
       bio?: string;
       country?: string;
       language?: string;
@@ -456,6 +509,9 @@ export const userService = {
     const updateSet: Record<string, unknown> = { ...payload };
     if (payload.language) {
       updateSet["settings.language"] = payload.language;
+    }
+    if (payload.username !== undefined) {
+      await assertUsernameAvailable(payload.username, targetUserId);
     }
 
     const user = await userModel

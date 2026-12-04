@@ -49,7 +49,7 @@ export const listFeedService = async (
   const [posts, total] = await Promise.all([
     CommunityPostModel.find(filter)
       .select("-poll.voters")
-      .populate("author", "fullName avatar")
+      .populate("author", "fullName username avatar")
       .sort({ isPinned: -1, createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -79,7 +79,7 @@ export const listFeedService = async (
 export const getPostByIdService = async (postId: string) => {
   const post = await CommunityPostModel.findOne({ _id: postId, isDeleted: false })
     .select("-poll.voters")
-    .populate("author", "fullName avatar")
+    .populate("author", "fullName username avatar")
     .lean();
   if (!post) {
     throw new CustomError(404, "Post not found", ERROR_CODES.NOT_FOUND);
@@ -129,7 +129,7 @@ export const createPostService = async (
       : {}),
   });
 
-  return post.populate("author", "fullName avatar");
+  return post.populate("author", "fullName username avatar");
 };
 
 export const deletePostService = async (
@@ -223,7 +223,7 @@ export const listCommentsService = async (
   const p = paginationHelper(page, limit, 20, 50);
   const [items, total] = await Promise.all([
     CommunityCommentModel.find({ post: postId, isDeleted: false })
-      .populate("author", "fullName avatar")
+      .populate("author", "fullName username avatar")
       .sort({ createdAt: -1 })
       .skip(p.skip)
       .limit(p.limit)
@@ -251,7 +251,7 @@ export const createCommentService = async (
   });
 
   await CommunityPostModel.updateOne({ _id: post._id }, { $inc: { commentsCount: 1 } });
-  return comment.populate("author", "fullName avatar");
+  return comment.populate("author", "fullName username avatar");
 };
 
 export const deleteCommentService = async (

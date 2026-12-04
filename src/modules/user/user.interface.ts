@@ -55,6 +55,7 @@ export interface IUserSettingsEmbed {
 export interface IUser {
   _id: Types.ObjectId;
   fullName: string;
+  username?: string;
   email?: string;
   phone?: string;
   passwordHash?: string;

@@ -54,6 +54,7 @@ const config = {
     apiKey: process.env.CLOUDINARY_API_KEY || "",
     apiSecret: process.env.CLOUDINARY_API_SECRET || "",
     avatarFolder: process.env.CLOUDINARY_AVATAR_FOLDER || "ibadah/avatars",
+    communityFolder: process.env.CLOUDINARY_COMMUNITY_FOLDER || "ibadah/community",
   },
 
   smtp: {

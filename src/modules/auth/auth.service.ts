@@ -1,3 +1,4 @@
+import { generateUsername } from "../../utils/username";
 import bcrypt from "bcrypt";
 import { Types } from "mongoose";
 import config from "../../config";
@@ -25,6 +26,7 @@ import { userModel } from "../user/user.models";
 const sanitizeUser = (user: IUser) => ({
   _id: user._id,
   fullName: user.fullName,
+  username: user.username,
   email: user.email,
   phone: user.phone,
   role: user.role,
@@ -165,6 +167,7 @@ export const authService = {
     const passwordHash = await bcrypt.hash(input.password, config.security.bcryptRounds);
     const user = await userModel.create({
       fullName: input.fullName,
+      username: await generateUsername(input.email.split("@")[0] ?? input.fullName),
       email: input.email,
       phone: input.phone,
       passwordHash,
@@ -370,6 +373,7 @@ export const authService = {
 
       user = await userModel.create({
         fullName: resolvedName,
+        username: await generateUsername(decoded.email?.split("@")[0] ?? resolvedName),
         ...(decoded.email ? { email: decoded.email.toLowerCase() } : {}),
         firebaseUid: decoded.uid,
         provider: mappedProvider,
