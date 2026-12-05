@@ -13,7 +13,7 @@ export const trackEventSchema = z.object({
     "ranking",
   ]),
   action: z.string().trim().min(1).max(80),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const adminAnalyticsQuerySchema = z.object({

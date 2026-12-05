@@ -19,7 +19,7 @@ export const registerSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
     acceptTerms: z.literal(true, {
-      errorMap: () => ({ message: "You must accept the terms and conditions" }),
+      message: "You must accept the terms and conditions",
     }),
   })
   .strict()

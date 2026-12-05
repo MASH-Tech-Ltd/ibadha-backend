@@ -25,5 +25,5 @@ export const broadcastNotificationSchema = z.object({
     .default("system"),
   title: z.string().trim().min(2).max(140),
   body: z.string().trim().min(2).max(500),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
 });

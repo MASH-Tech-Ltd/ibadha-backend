@@ -1,9 +1,9 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import config from "../config";
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
-const getTransporter = (): nodemailer.Transporter | null => {
+const getTransporter = (): Transporter | null => {
   if (!config.smtp.host || !config.smtp.user || !config.smtp.pass) {
     return null;
   }
