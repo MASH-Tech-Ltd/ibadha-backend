@@ -1,10 +1,4 @@
-import {
-  assertUsernameAvailable,
-  isUsernameDuplicateError,
-  isUsernameTaken,
-  normalizeUsername,
-  usernameFormatProblem,
-} from "../../utils/username";
+import { normalizeUsername } from "../../utils/username";
 import { Types } from "mongoose";
 import { ERROR_CODES, ROLES, UserRole } from "../../config/constants";
 import CustomError from "../../helpers/CustomError";
@@ -80,7 +74,6 @@ export const userService = {
     userId: string,
     payload: {
       fullName?: string;
-      username?: string;
       bio?: string;
       country?: string;
       language?: string;
@@ -88,31 +81,19 @@ export const userService = {
     },
   ) {
     const updateSet: Record<string, unknown> = { ...payload };
+    delete updateSet.username;
     if (payload.language) {
       updateSet["settings.language"] = payload.language;
     }
-    if (payload.username !== undefined) {
-      await assertUsernameAvailable(payload.username, userId);
-    }
 
-    let user;
-    try {
-      user = await userModel
-        .findOneAndUpdate(
-          { _id: userId, isDeleted: false, status: "active" },
-          { $set: updateSet },
-          { new: true, runValidators: true },
-        )
-        .select("-fcmTokens")
-        .lean();
-    } catch (error) {
-      if (isUsernameDuplicateError(error)) {
-        throw new CustomError(409, "This username is already taken", ERROR_CODES.CONFLICT, [
-          { field: "username", message: "This username is already taken" },
-        ]);
-      }
-      throw error;
-    }
+    const user = await userModel
+      .findOneAndUpdate(
+        { _id: userId, isDeleted: false, status: "active" },
+        { $set: updateSet },
+        { new: true, runValidators: true },
+      )
+      .select("-fcmTokens")
+      .lean();
 
     if (!user) {
       throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
@@ -260,19 +241,6 @@ export const userService = {
         },
       },
     );
-  },
-
-  // Check whether a username is valid and free (for the signed-in user)
-  async checkUsername(raw: string, userId: string) {
-    const username = normalizeUsername(raw);
-    const problem = usernameFormatProblem(username);
-    if (problem) return { username, available: false, reason: problem };
-    const taken = await isUsernameTaken(username, userId);
-    return {
-      username,
-      available: !taken,
-      ...(taken ? { reason: "This username is already taken" } : {}),
-    };
   },
 
   // Get public profile by @username
@@ -488,7 +456,6 @@ export const userService = {
     actor: { userId: string; role: string },
     payload: {
       fullName?: string;
-      username?: string;
       bio?: string;
       country?: string;
       language?: string;
@@ -507,11 +474,9 @@ export const userService = {
     }
 
     const updateSet: Record<string, unknown> = { ...payload };
+    delete updateSet.username;
     if (payload.language) {
       updateSet["settings.language"] = payload.language;
-    }
-    if (payload.username !== undefined) {
-      await assertUsernameAvailable(payload.username, targetUserId);
     }
 
     const user = await userModel

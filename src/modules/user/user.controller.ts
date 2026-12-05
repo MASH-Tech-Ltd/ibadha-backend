@@ -56,15 +56,6 @@ export const getPublicProfile = asyncHandler(async (req: Request, res: Response)
   ApiResponse.sendSuccess(res, 200, "Public profile retrieved", { user: profile });
 });
 
-// Check whether a username is valid and free: GET /user/username/check?username=
-export const checkUsername = asyncHandler(async (req: Request, res: Response) => {
-  const result = await userService.checkUsername(
-    String(req.query.username ?? ""),
-    req.user!._id.toString(),
-  );
-  ApiResponse.sendSuccess(res, 200, "Username checked", result);
-});
-
 // Public profile by @username: GET /user/u/:username
 export const getProfileByUsername = asyncHandler(async (req: Request, res: Response) => {
   const profile = await userService.getProfileByUsername(

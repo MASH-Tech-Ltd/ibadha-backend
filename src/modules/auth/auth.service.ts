@@ -1,4 +1,4 @@
-import { generateUsername } from "../../utils/username";
+import { generateNextUserSerialId } from "../../utils/username";
 import bcrypt from "bcrypt";
 import { Types } from "mongoose";
 import config from "../../config";
@@ -169,7 +169,7 @@ export const authService = {
     const passwordHash = await bcrypt.hash(input.password, config.security.bcryptRounds);
     const user = await userModel.create({
       fullName: input.fullName,
-      username: await generateUsername(input.email.split("@")[0] ?? input.fullName),
+      username: await generateNextUserSerialId(),
       email: input.email,
       phone: input.phone,
       passwordHash,
@@ -375,7 +375,7 @@ export const authService = {
 
       user = await userModel.create({
         fullName: resolvedName,
-        username: await generateUsername(decoded.email?.split("@")[0] ?? resolvedName),
+        username: await generateNextUserSerialId(),
         ...(decoded.email ? { email: decoded.email.toLowerCase() } : {}),
         firebaseUid: decoded.uid,
         provider: mappedProvider,

@@ -8,7 +8,6 @@ import {
   adminDeleteUser,
   adminListUsers,
   adminUpdateUserStatus,
-  checkUsername,
   followUser,
   getMyProfile,
   getProfileByUsername,
@@ -26,7 +25,6 @@ import {
   paginationQuerySchema,
   searchUsersQuerySchema,
   updateProfileSchema,
-  usernameCheckQuerySchema,
 } from "./user.validation";
 
 const router = Router();
@@ -49,13 +47,6 @@ router.patch(
 
 // Authenticated (User + Admin): Search users & view/update profile by :userId
 router.get("/search", authGuard, userOrAdmin, validateQuery(searchUsersQuerySchema), searchUsers);
-router.get(
-  "/username/check",
-  authGuard,
-  userOrAdmin,
-  validateQuery(usernameCheckQuerySchema),
-  checkUsername,
-);
 router.get("/u/:username", authGuard, userOrAdmin, getProfileByUsername);
 router.get("/:userId", authGuard, userOrAdmin, getPublicProfile);
 router.patch("/:userId", authGuard, userOrAdmin, validateRequest(updateProfileSchema), updateUserById);
