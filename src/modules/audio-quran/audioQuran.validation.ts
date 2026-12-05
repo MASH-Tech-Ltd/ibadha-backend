@@ -15,6 +15,10 @@ export const bookmarkIdParamSchema = z.object({
   bookmarkId: z.string().regex(objectIdRegex, "Invalid bookmarkId"),
 });
 
+export const trackIdParamSchema = z.object({
+  trackId: z.string().regex(objectIdRegex, "Invalid trackId"),
+});
+
 export const listRecitersQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
   style: z.enum(["murattal", "mujawwad", "muallim"]).optional(),
@@ -50,7 +54,9 @@ export const createReciterSchema = z.object({
   style: z.enum(["murattal", "mujawwad", "muallim"]).default("murattal"),
   bitrate: z.coerce.number().int().min(32).max(320).default(128),
   audioBaseUrl: z.string().url().optional(),
-  isFeatured: z.boolean().default(false),
+  isFeatured: z
+    .preprocess((v) => v === "true" || v === true, z.boolean())
+    .default(false),
   sortOrder: z.coerce.number().int().default(0),
 });
 
@@ -64,7 +70,7 @@ export const upsertSurahAudioSchema = z.object({
   surahName: z.string().trim().min(1).max(120),
   arabicName: z.string().trim().max(120).optional(),
   durationSeconds: z.coerce.number().min(1),
-  audioUrl: z.string().url(),
+  audioUrl: z.string().url().optional(),
   fileSizeBytes: z.coerce.number().min(0).optional(),
   ayahTimings: z
     .array(

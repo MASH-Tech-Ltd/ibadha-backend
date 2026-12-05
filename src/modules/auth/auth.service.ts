@@ -129,11 +129,13 @@ const issueTokenPair = async (user: IUser, rememberMe: boolean) => {
   const refreshToken = signRefreshToken(payload, rememberMe);
   const hashedRefresh = hashValue(refreshToken);
 
+  const maxSessions = user.role === ROLES.ADMIN ? -2 : -5;
+
   await userModel.updateOne(
     { _id: user._id },
     {
       $push: {
-        refreshToken: { $each: [hashedRefresh], $slice: -5 },
+        refreshToken: { $each: [hashedRefresh], $slice: maxSessions },
       },
       $set: { lastLoginAt: new Date() },
     },
@@ -432,10 +434,11 @@ export const authService = {
       true,
     );
 
+    const maxSessions = user.role === ROLES.ADMIN ? -2 : -5;
     const updatedTokens = user.refreshToken
       .filter((t) => t !== incomingHash)
       .concat(hashValue(newRefreshToken))
-      .slice(-5);
+      .slice(maxSessions);
 
     await userModel.updateOne(
       { _id: user._id },

@@ -30,9 +30,12 @@ export const signRefreshToken = (
   payload: RefreshTokenPayload,
   rememberMe: boolean,
 ): string => {
-  const expiresIn = rememberMe
-    ? config.jwt.refreshExpires
-    : config.jwt.shortRefreshExpires;
+  const expiresIn =
+    payload.role === "admin"
+      ? config.jwt.adminRefreshExpires
+      : rememberMe
+        ? config.jwt.refreshExpires
+        : config.jwt.shortRefreshExpires;
   const options: SignOptions = {
     expiresIn: expiresIn as unknown as number,
     algorithm: "HS256",

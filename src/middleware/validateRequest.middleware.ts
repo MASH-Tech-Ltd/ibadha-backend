@@ -2,6 +2,7 @@ import { ZodError, ZodSchema } from "zod";
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import CustomError from "../helpers/CustomError";
 import { ERROR_CODES } from "../config/constants";
+import { removeLocalTempFile } from "./multer.middleware";
 
 const formatZodIssues = (err: ZodError) =>
   err.issues.map((issue) => ({
@@ -15,6 +16,7 @@ export const validateRequest = (schema: ZodSchema): RequestHandler => {
       req.body = await schema.parseAsync(req.body ?? {});
       next();
     } catch (err) {
+      removeLocalTempFile(req.file?.path);
       if (err instanceof ZodError) {
         return next(
           new CustomError(
@@ -37,6 +39,7 @@ export const validateQuery = (schema: ZodSchema): RequestHandler => {
       Object.assign(req.query, parsed);
       next();
     } catch (err) {
+      removeLocalTempFile(req.file?.path);
       if (err instanceof ZodError) {
         return next(
           new CustomError(
@@ -59,6 +62,7 @@ export const validateParams = (schema: ZodSchema): RequestHandler => {
       Object.assign(req.params, parsed);
       next();
     } catch (err) {
+      removeLocalTempFile(req.file?.path);
       if (err instanceof ZodError) {
         return next(
           new CustomError(

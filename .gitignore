@@ -4,3 +4,6 @@ public/temp/
 .env
 *.log
 .DS_Store
+seeds/
+*.seed.*
+src/scripts/seed*.ts

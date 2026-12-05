@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import CustomError from "../../helpers/CustomError";
+import { deleteCloudinaryByUrl } from "../../helpers/cloudinary";
 import { ERROR_CODES } from "../../config/constants";
 import { buildPaginationMeta, paginationHelper } from "../../utils/pagination";
 import { cache } from "../../utils/cache";
@@ -242,6 +243,11 @@ export const updateReciterService = async (
   reciterId: string,
   payload: Record<string, unknown>,
 ) => {
+  const existing = await ReciterModel.findById(reciterId).select("avatarUrl").lean();
+  if (!existing) {
+    throw new CustomError(404, "Reciter not found", ERROR_CODES.NOT_FOUND);
+  }
+
   // The model's slug middleware normalises a new slug; renaming keeps it.
   let updated;
   try {
@@ -258,6 +264,13 @@ export const updateReciterService = async (
   }
   if (!updated) {
     throw new CustomError(404, "Reciter not found", ERROR_CODES.NOT_FOUND);
+  }
+  if (
+    typeof payload.avatarUrl === "string" &&
+    existing.avatarUrl &&
+    payload.avatarUrl !== existing.avatarUrl
+  ) {
+    await deleteCloudinaryByUrl(existing.avatarUrl, "image");
   }
   cache.del(`audio_quran:reciter:${reciterId}:surahs`);
   return updated;
@@ -278,6 +291,13 @@ export const upsertSurahAudioService = async (payload: {
     throw new CustomError(404, "Reciter not found", ERROR_CODES.NOT_FOUND);
   }
 
+  const existingTrack = await SurahAudioModel.findOne({
+    reciter: payload.reciterId,
+    surahNumber: payload.surahNumber,
+  })
+    .select("audioUrl")
+    .lean();
+
   const track = await SurahAudioModel.findOneAndUpdate(
     { reciter: payload.reciterId, surahNumber: payload.surahNumber },
     {
@@ -294,6 +314,52 @@ export const upsertSurahAudioService = async (payload: {
     { upsert: true, new: true },
   ).lean();
 
+  if (existingTrack?.audioUrl && existingTrack.audioUrl !== payload.audioUrl) {
+    await deleteCloudinaryByUrl(existingTrack.audioUrl, "video");
+  }
+
   cache.del(`audio_quran:reciter:${payload.reciterId}:surahs`);
+  return track;
+};
+
+export const deleteReciterService = async (reciterId: string) => {
+  const reciter = await ReciterModel.findById(reciterId).select("avatarUrl").lean();
+  if (!reciter) {
+    throw new CustomError(404, "Reciter not found", ERROR_CODES.NOT_FOUND);
+  }
+
+  const tracks = await SurahAudioModel.find({ reciter: reciterId })
+    .select("audioUrl")
+    .lean();
+
+  if (reciter.avatarUrl) {
+    await deleteCloudinaryByUrl(reciter.avatarUrl, "image");
+  }
+  for (const t of tracks) {
+    if (t.audioUrl) {
+      await deleteCloudinaryByUrl(t.audioUrl, "video");
+    }
+  }
+
+  await Promise.all([
+    SurahAudioModel.deleteMany({ reciter: reciterId }),
+    ReciterModel.deleteOne({ _id: reciterId }),
+  ]);
+
+  cache.del(`audio_quran:reciter:${reciterId}:surahs`);
+  return reciter;
+};
+
+export const deleteSurahAudioService = async (trackId: string) => {
+  const track = await SurahAudioModel.findByIdAndDelete(trackId).lean();
+  if (!track) {
+    throw new CustomError(404, "Audio track not found", ERROR_CODES.NOT_FOUND);
+  }
+
+  if (track.audioUrl) {
+    await deleteCloudinaryByUrl(track.audioUrl, "video");
+  }
+
+  cache.del(`audio_quran:reciter:${track.reciter.toString()}:surahs`);
   return track;
 };

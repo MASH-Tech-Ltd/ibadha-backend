@@ -9,8 +9,16 @@ import {
   validateRequest,
 } from "../../middleware/validateRequest.middleware";
 import {
+  uploadAudioSingle,
+  uploadSingle,
+} from "../../middleware/multer.middleware";
+import {
   adminCreateReciter,
+  adminDeleteReciter,
+  adminDeleteSurahAudio,
   adminUpdateReciter,
+  adminUploadAudio,
+  adminUploadReciterAvatar,
   adminUpsertSurahAudio,
   createAudioBookmark,
   deleteAudioBookmark,
@@ -30,6 +38,7 @@ import {
   listRecitersQuerySchema,
   reciterIdParamSchema,
   reciterSurahParamSchema,
+  trackIdParamSchema,
   updateAudioProgressSchema,
   updateReciterSchema,
   upsertSurahAudioSchema,
@@ -83,6 +92,7 @@ router.post(
   "/admin/reciters",
   authGuard,
   adminOnly,
+  uploadSingle("avatar"),
   validateRequest(createReciterSchema),
   adminCreateReciter,
 );
@@ -91,6 +101,7 @@ router.patch(
   authGuard,
   adminOnly,
   validateParams(reciterIdParamSchema),
+  uploadSingle("avatar"),
   validateRequest(updateReciterSchema),
   adminUpdateReciter,
 );
@@ -98,8 +109,37 @@ router.post(
   "/admin/tracks",
   authGuard,
   adminOnly,
+  uploadAudioSingle("audio"),
   validateRequest(upsertSurahAudioSchema),
   adminUpsertSurahAudio,
+);
+router.post(
+  "/admin/upload-audio",
+  authGuard,
+  adminOnly,
+  uploadAudioSingle("audio"),
+  adminUploadAudio,
+);
+router.post(
+  "/admin/upload-avatar",
+  authGuard,
+  adminOnly,
+  uploadSingle("avatar"),
+  adminUploadReciterAvatar,
+);
+router.delete(
+  "/admin/reciters/:reciterId",
+  authGuard,
+  adminOnly,
+  validateParams(reciterIdParamSchema),
+  adminDeleteReciter,
+);
+router.delete(
+  "/admin/tracks/:trackId",
+  authGuard,
+  adminOnly,
+  validateParams(trackIdParamSchema),
+  adminDeleteSurahAudio,
 );
 
 export const audioQuranRoute = router;

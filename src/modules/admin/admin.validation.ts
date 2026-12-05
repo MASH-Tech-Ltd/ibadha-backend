@@ -22,10 +22,6 @@ export const updateUserStatusSchema = z.object({
   status: z.enum(["active", "suspended", "banned"]),
 });
 
-export const updateUserRoleSchema = z.object({
-  role: z.enum(["user", "admin"]),
-});
-
 export const listReportsQuerySchema = z.object({
   status: z.enum(["pending", "reviewed", "resolved"]).optional(),
   page: z.coerce.number().int().min(1).default(1),

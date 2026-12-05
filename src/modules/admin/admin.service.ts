@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import CustomError from "../../helpers/CustomError";
 import { ERROR_CODES } from "../../config/constants";
 import { buildPaginationMeta, paginationHelper } from "../../utils/pagination";
@@ -5,6 +6,15 @@ import {
   CommunityPostModel,
   CommunityReportModel,
 } from "../community/community.models";
+import { PrayerLogModel } from "../prayer/prayer.models";
+import {
+  khatamPlanModel,
+  quranBookmarkModel,
+  quranNoteModel,
+  readingProgressModel,
+} from "../quran/quran.models";
+import { UserScoreModel } from "../ranking/ranking.models";
+import { TasbihStatsModel } from "../tasbih/tasbih.models";
 import { userModel } from "../user/user.models";
 import {
   VoiceRoomModel,
@@ -62,7 +72,9 @@ export const listAdminUsersService = async (query: {
   const [items, total] = await Promise.all([
     userModel
       .find(filter)
-      .select("fullName email phone role status country createdAt lastLoginAt avatar")
+      .select(
+        "fullName username email phone role status provider country language gender bio location followersCount followingCount settings.madhab settings.calculationMethod isEmailVerified isPhoneVerified createdAt lastLoginAt avatar",
+      )
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -73,10 +85,152 @@ export const listAdminUsersService = async (query: {
   return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
+export const getAdminUserDetailsService = async (userId: string) => {
+  const userObjectId = new Types.ObjectId(userId);
+  const user = await userModel
+    .findOne({ _id: userObjectId, isDeleted: false })
+    .select(
+      "fullName username email phone role status provider country language gender bio location followersCount followingCount settings.madhab settings.calculationMethod isEmailVerified isPhoneVerified createdAt lastLoginAt avatar",
+    )
+    .lean();
+
+  if (!user) {
+    throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
+  }
+
+  const [
+    score,
+    prayerDaysLogged,
+    prayerAgg,
+    recentPrayers,
+    tasbihStats,
+    readingProgress,
+    khatamPlans,
+    bookmarksCount,
+    notesCount,
+    communityPostsCount,
+    voiceRoomsJoinedCount,
+  ] = await Promise.all([
+    UserScoreModel.findOne({ user: userObjectId }).lean(),
+    PrayerLogModel.countDocuments({ user: userObjectId }),
+    PrayerLogModel.aggregate<{ totalCompleted: number }>([
+      { $match: { user: userObjectId } },
+      { $group: { _id: null, totalCompleted: { $sum: "$completedCount" } } },
+    ]),
+    PrayerLogModel.find({ user: userObjectId })
+      .sort({ date: -1 })
+      .limit(7)
+      .select("date completedCount fajr dhuhr asr maghrib isha")
+      .lean(),
+    TasbihStatsModel.findOne({ user: userObjectId }).lean(),
+    readingProgressModel.findOne({ userId: userObjectId }).lean(),
+    khatamPlanModel
+      .find({ userId: userObjectId })
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .select("title dailyTargetAyahs completedAyahs totalAyahs isActive startDate targetEndDate")
+      .lean(),
+    quranBookmarkModel.countDocuments({ userId: userObjectId }),
+    quranNoteModel.countDocuments({ userId: userObjectId }),
+    CommunityPostModel.countDocuments({ author: userObjectId, isDeleted: false }),
+    VoiceRoomParticipantModel.countDocuments({ user: userObjectId }),
+  ]);
+
+  let currentRank: number | null = null;
+  if (score) {
+    const aheadCount = await UserScoreModel.countDocuments({
+      totalPoints: { $gt: score.totalPoints },
+    });
+    currentRank = aheadCount + 1;
+  }
+
+  return {
+    user,
+    ranking: score
+      ? {
+          currentRank,
+          previousRank: score.previousRank ?? currentRank,
+          rankDelta:
+            currentRank !== null
+              ? (score.previousRank ?? currentRank) - currentRank
+              : 0,
+          totalPoints: score.totalPoints,
+          weeklyPoints: score.weeklyPoints,
+          breakdown: {
+            ibadah: score.ibadahPoints,
+            quran: score.quranPoints,
+            dhikr: score.dhikrPoints,
+            challenges: score.challengesPoints,
+          },
+          lastActivityAt: score.lastActivityAt ?? null,
+        }
+      : {
+          currentRank: null,
+          previousRank: null,
+          rankDelta: 0,
+          totalPoints: 0,
+          weeklyPoints: 0,
+          breakdown: { ibadah: 0, quran: 0, dhikr: 0, challenges: 0 },
+          lastActivityAt: null,
+        },
+    progress: {
+      prayer: {
+        daysLogged: prayerDaysLogged,
+        totalPrayersCompleted: prayerAgg[0]?.totalCompleted ?? 0,
+        recentLogs: recentPrayers,
+      },
+      tasbih: {
+        dailyGoal: tasbihStats?.dailyGoal ?? 1000,
+        todayCount: tasbihStats?.todayCount ?? 0,
+        totalCount: tasbihStats?.totalCount ?? 0,
+        streakDays: tasbihStats?.streakDays ?? 0,
+        lastActiveDate: tasbihStats?.lastActiveDate ?? null,
+      },
+      quran: {
+        totalAyahsRead: readingProgress?.totalAyahsRead ?? 0,
+        lastRead: readingProgress?.lastRead ?? null,
+        bookmarksCount,
+        notesCount,
+        khatamPlans,
+      },
+      community: {
+        postsCount: communityPostsCount,
+        voiceRoomsJoinedCount,
+      },
+    },
+  };
+};
+
 export const updateUserStatusService = async (
+  actorId: string,
   userId: string,
   status: "active" | "suspended" | "banned",
 ) => {
+  if (actorId === userId) {
+    throw new CustomError(
+      403,
+      "Administrators cannot change their own account status",
+      ERROR_CODES.FORBIDDEN,
+    );
+  }
+
+  const target = await userModel
+    .findOne({ _id: userId, isDeleted: false })
+    .select("_id role")
+    .lean();
+
+  if (!target) {
+    throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
+  }
+
+  if (target.role === "admin") {
+    throw new CustomError(
+      403,
+      "Cannot change status of an administrator account",
+      ERROR_CODES.FORBIDDEN,
+    );
+  }
+
   const update: Record<string, unknown> = { status };
   if (status !== "active") {
     update.refreshToken = []; // Revoke active sessions immediately
@@ -86,25 +240,27 @@ export const updateUserStatusService = async (
     .select("fullName email role status")
     .lean();
 
-  if (!updated) {
-    throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
-  }
   return updated;
 };
 
-export const updateUserRoleService = async (
-  userId: string,
-  role: "user" | "admin",
-) => {
-  const updated = await userModel
-    .findOneAndUpdate({ _id: userId, isDeleted: false }, { $set: { role } }, { new: true })
-    .select("fullName email role status")
-    .lean();
+export const listAdminCommunityPostsService = async (query: {
+  page?: number;
+  limit?: number;
+}) => {
+  const { page, limit, skip } = paginationHelper(query.page, query.limit, 20, 100);
+  const filter = { isDeleted: false };
 
-  if (!updated) {
-    throw new CustomError(404, "User not found", ERROR_CODES.NOT_FOUND);
-  }
-  return updated;
+  const [items, total] = await Promise.all([
+    CommunityPostModel.find(filter)
+      .populate("author", "fullName username email phone avatar")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    CommunityPostModel.countDocuments(filter),
+  ]);
+
+  return { items, meta: buildPaginationMeta(page, limit, total) };
 };
 
 export const listCommunityReportsService = async (query: {

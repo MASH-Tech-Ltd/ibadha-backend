@@ -26,6 +26,7 @@ const config = {
     accessExpires: process.env.JWT_ACCESS_EXPIRES || "15m",
     refreshExpires: process.env.JWT_REFRESH_EXPIRES || "30d",
     shortRefreshExpires: "1d",
+    adminRefreshExpires: "3d",
   },
 
   admin: {

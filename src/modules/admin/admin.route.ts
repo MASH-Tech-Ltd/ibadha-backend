@@ -9,12 +9,13 @@ import {
 } from "../../middleware/validateRequest.middleware";
 import {
   getAdminOverview,
+  getAdminUserDetails,
+  listAdminCommunityPosts,
   listAdminUsers,
   listCommunityReports,
   listVoiceRoomReports,
   resolveCommunityReport,
   resolveVoiceRoomReport,
-  updateUserRole,
   updateUserStatus,
 } from "./admin.controller";
 import {
@@ -22,7 +23,6 @@ import {
   listReportsQuerySchema,
   reportIdParamSchema,
   resolveReportSchema,
-  updateUserRoleSchema,
   updateUserStatusSchema,
   userIdParamSchema,
 } from "./admin.validation";
@@ -34,19 +34,19 @@ router.use(authGuard, adminOnly);
 
 router.get("/overview", getAdminOverview);
 router.get("/users", validateQuery(listAdminUsersQuerySchema), listAdminUsers);
+router.get(
+  "/users/:userId/details",
+  validateParams(userIdParamSchema),
+  getAdminUserDetails,
+);
 router.patch(
   "/users/:userId/status",
   validateParams(userIdParamSchema),
   validateRequest(updateUserStatusSchema),
   updateUserStatus,
 );
-router.patch(
-  "/users/:userId/role",
-  validateParams(userIdParamSchema),
-  validateRequest(updateUserRoleSchema),
-  updateUserRole,
-);
 
+router.get("/community/posts", validateQuery(listReportsQuerySchema), listAdminCommunityPosts);
 router.get("/reports/community", validateQuery(listReportsQuerySchema), listCommunityReports);
 router.patch(
   "/reports/community/:reportId",

@@ -3,12 +3,13 @@ import { asyncHandler } from "../../utils/asyncHandler";
 import ApiResponse from "../../utils/apiResponse";
 import {
   getAdminOverviewService,
+  getAdminUserDetailsService,
+  listAdminCommunityPostsService,
   listAdminUsersService,
   listCommunityReportsService,
   listVoiceRoomReportsService,
   resolveCommunityReportService,
   resolveVoiceRoomReportService,
-  updateUserRoleService,
   updateUserStatusService,
 } from "./admin.service";
 
@@ -22,14 +23,23 @@ export const listAdminUsers = asyncHandler(async (req: Request, res: Response) =
   ApiResponse.sendSuccess(res, 200, "Users fetched", result.items, result.meta);
 });
 
+export const getAdminUserDetails = asyncHandler(async (req: Request, res: Response) => {
+  const details = await getAdminUserDetailsService(String(req.params.userId));
+  ApiResponse.sendSuccess(res, 200, "User details fetched", details);
+});
+
 export const updateUserStatus = asyncHandler(async (req: Request, res: Response) => {
-  const user = await updateUserStatusService(String(req.params.userId), req.body.status);
+  const user = await updateUserStatusService(
+    String(req.user!._id),
+    String(req.params.userId),
+    req.body.status,
+  );
   ApiResponse.sendSuccess(res, 200, "User status updated", user);
 });
 
-export const updateUserRole = asyncHandler(async (req: Request, res: Response) => {
-  const user = await updateUserRoleService(String(req.params.userId), req.body.role);
-  ApiResponse.sendSuccess(res, 200, "User role updated", user);
+export const listAdminCommunityPosts = asyncHandler(async (req: Request, res: Response) => {
+  const result = await listAdminCommunityPostsService(req.query as never);
+  ApiResponse.sendSuccess(res, 200, "Community posts fetched", result.items, result.meta);
 });
 
 export const listCommunityReports = asyncHandler(async (req: Request, res: Response) => {
